@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CFX Server Viewer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="background-globes">
+        <div class="globe globe-1"></div>
+        <div class="globe globe-2"></div>
+        <div class="globe globe-3"></div>
+        <div class="cursor-follower"></div>
+    </div>
+
+    <main class="container">
+        <header class="app-header">
+            <div class="brand">
+                <i class="fa-solid fa-gamepad"></i>
+                <h1>CFX <span class="highlight">Finder</span></h1>
+                <span class="badge">V 1</span>
+            </div>
+            <p class="subtitle">Explora y analiza servidores de FiveM con estilo.</p>
+        </header>
+
+        <section class="search-section glass-panel">
+            <div class="input-group">
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-server input-icon"></i>
+                    <input type="text" id="cfxCodeInput" placeholder="Código CFX (ej: dz54m5) o URL" value="dz54m5"
+                        autocomplete="off">
+                </div>
+                <button id="searchBtn" class="btn btn-primary">
+                    <span>Analizar</span>
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- Accordion Layout -->
+        <section id="resultsArea" class="accordion-container results-hidden">
+
+            <!-- 1. Información del Servidor -->
+            <div class="accordion-item active">
+                <button class="accordion-header">
+                    <div class="header-left">
+                        <i class="fa-solid fa-circle-info icon-main"></i>
+                        <span>Información del Servidor</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <!-- Server Name & Basic Stats -->
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:start; margin-bottom:2rem; flex-wrap:wrap; gap:1rem;">
+                            <h2 id="serverName" style="font-size:1.8rem; line-height:1.2; flex:1; min-width:250px;">
+                                Server Name</h2>
+                            <div style="display:flex; gap:0.5rem;">
+                                <span class="badge" id="playerCount" style="font-size:1rem; padding:0.5rem 1rem;"><i
+                                        class="fa-solid fa-users"></i> 0/0</span>
+                            </div>
+                        </div>
+
+                        <!-- Info Grid -->
+                        <div
+                            style="display:grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap:1.5rem; margin-bottom:2rem;">
+                            <div class="info-group">
+                                <h4 style="color:var(--text-muted); font-size:0.85rem; margin-bottom:0.5rem;">Juego</h4>
+                                <p id="gameType" style="font-size:1.1rem; font-weight:500;">Freeroam</p>
+                            </div>
+                            <div class="info-group">
+                                <h4 style="color:var(--text-muted); font-size:0.85rem; margin-bottom:0.5rem;">Mapa</h4>
+                                <p id="mapName" style="font-size:1.1rem; font-weight:500;">Unknown</p>
+                            </div>
+                            <div class="info-group">
+                                <h4 style="color:var(--text-muted); font-size:0.85rem; margin-bottom:0.5rem;">OneSync
+                                </h4>
+                                <p id="oneSync" style="font-size:1.1rem; font-weight:500;">--</p>
+                            </div>
+                            <div class="info-group">
+                                <h4 style="color:var(--text-muted); font-size:0.85rem; margin-bottom:0.5rem;">Locale
+                                </h4>
+                                <p id="locale" style="font-size:1.1rem; font-weight:500;">en-US</p>
+                            </div>
+                            <div class="info-group">
+                                <h4 style="color:var(--text-muted); font-size:0.85rem; margin-bottom:0.5rem;">Versión
+                                </h4>
+                                <p id="clientVersion" style="font-size:1.1rem; font-weight:500;">--</p>
+                            </div>
+                            <div class="info-group">
+                                <h4 style="color:var(--text-muted); font-size:0.85rem; margin-bottom:0.5rem;">Fundador
+                                </h4>
+                                <p id="ownerName" style="font-size:1.1rem; font-weight:500;">-</p>
+                            </div>
+                        </div>
+
+                        <!-- Connection Box -->
+                        <div class="connect-box">
+                            <div
+                                style="margin-bottom:15px; display:flex; justify-content:space-between; align-items:center;">
+                                <span class="label" style="font-size:0.9rem; color:var(--text-muted);">EndPoint /
+                                    IP:</span>
+                                <div style="display:flex; gap:10px;">
+                                    <a href="#" id="playersJsonLink" target="_blank" class="val"
+                                        style="font-size:0.85rem; color:var(--primary);">Players.json</a>
+                                    <a href="#" id="playersJsonProxyLink" target="_blank" class="val"
+                                        style="font-size:0.85rem; color:var(--accent);">Proxy Link</a>
+                                </div>
+                            </div>
+                            <code id="endPointVal"
+                                style="display:block; background:rgba(0,0,0,0.3); padding:12px; border-radius:8px; font-family:monospace; color:#efefef; word-break:break-all; font-size:1rem; margin-bottom:1rem;">-</code>
+
+                            <button class="connect-btn" id="connectBtn" style="font-size:1.1rem; padding:1rem;">
+                                <i class="fa-solid fa-copy"></i> Copiar IP
+                            </button>
+                        </div>
+
+                        <!-- Ports -->
+                        <div style="margin-top:1.5rem;">
+                            <button id="scanPortsBtn" class="connect-btn"
+                                style="width:auto; padding:0.6rem 1.5rem; display:inline-flex;">
+                                <i class="fa-solid fa-radar"></i> Escanear Puertos
+                            </button>
+                            <div id="portsResult" class="tags-cloud"
+                                style="margin-top:10px; display:flex; flex-wrap:wrap;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Jugadores -->
+            <div class="accordion-item">
+                <button class="accordion-header">
+                    <div class="header-left">
+                        <i class="fa-solid fa-users icon-main"></i>
+                        <span>Jugadores</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <div class="input-wrapper" style="margin-bottom:1.5rem; min-width:auto;">
+                            <input type="text" id="playerSearch" placeholder="Buscar por ID, Nombre o Discord..."
+                                style="padding:0.8rem; font-size:1rem;">
+                        </div>
+                        <div id="playerList" class="player-list-scroll">
+                            <!-- Players injected here by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Recursos -->
+            <div class="accordion-item">
+                <button class="accordion-header">
+                    <div class="header-left">
+                        <i class="fa-solid fa-box-open icon-main"></i>
+                        <span>Recursos <span id="resourceCount" class="badge"
+                                style="margin-left:10px; font-size:0.8rem;vertical-align:middle;">0</span></span>
+                    </div>
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <div id="resourceList" class="resource-list-scroll">
+                            <!-- Resources injected here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <footer style="text-align:center; margin-top:3rem; color:var(--text-muted); padding-bottom:1rem;">
+            <p>Made by <span style="color:white; font-weight:600;">al3xg0nzalezzz</span></p>
+            <a href="https://discord.gg/nUy6Vjr9YU" target="_blank"
+                style="color:var(--accent); text-decoration:none; margin-top:0.5rem; display:inline-block; font-size:0.9rem;">
+                <i class="fa-brands fa-discord"></i> Discord
+            </a>
+        </footer>
+    </main>
+
+    <!-- Loader -->
+    <div id="loader" class="loader hidden">
+        <div class="spinner"
+            style="border: 4px solid rgba(255,255,255,0.1); border-left-color: var(--primary); border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite;">
+        </div>
+        <p style="margin-top:1.5rem; font-size:1.1rem;">Analizando servidor...</p>
+    </div>
+
+    <style>
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+
+    <script src="script.js"></script>
+    <script>
+        // Inline script for Accordion Logic
+        document.addEventListener('DOMContentLoaded', () => {
+            const accHeaders = document.querySelectorAll('.accordion-header');
+
+            accHeaders.forEach(header => {
+                header.addEventListener('click', () => {
+                    const item = header.parentElement;
+                    const isActive = item.classList.contains('active');
+
+                    // Close all others? User said "if I click one it opens... if I click again it closes".
+                    // Usually accordions close others, but independent toggle is also fine.
+                    // "Menu desplegables" usually implies independent or linked. 
+                    // Let's implement exclusive accordion (one open at a time) for cleaner UI, 
+                    // unless user wants multiple open. 
+                    // "rollo 3 menus... si le doy click se abra... y si le vuelvo a dar click se cierre"
+                    // This creates a toggle. I'll make it exclusive for better aesthetics basically.
+
+                    // Close all
+                    document.querySelectorAll('.accordion-item').forEach(i => {
+                        if (i !== item) i.classList.remove('active');
+                    });
+
+                    // Toggle current
+                    item.classList.toggle('active');
+                });
+            });
+
+            // Make sure resultsArea display logic supports flex/block correctly in script.js
+            // script.js toggles 'results-hidden' class on resultsArea.
+            // In CSS, .results-hidden { display: none; }
+            // So we just need to ensure .accordion-container doesn't have display:none by default overrides.
+            // I added style="display:none" to resultsArea initially to prevent flash.
+            // script.js: resultsArea.classList.remove('results-hidden'); -> this class hides it.
+            // Wait, script.js ADDS 'results-hidden' to hide, removes it to show.
+            // My HTML has `class="accordion-container hidden"`.
+            // script.js expects `resultsArea` to be the container.
+            // I should use `class="accordion-container results-hidden"` and remove the inline style to rely on class.
+
+            const resultsArea = document.getElementById('resultsArea');
+            resultsArea.classList.add('results-hidden');
+            resultsArea.style.display = ''; // Remove inline
+
+            // Cursor follower effect
+            const cursorFollower = document.querySelector('.cursor-follower');
+            if (cursorFollower) {
+                document.addEventListener('mousemove', (e) => {
+                    const x = e.clientX;
+                    const y = e.clientY;
+                    cursorFollower.style.left = `${x}px`;
+                    cursorFollower.style.top = `${y}px`;
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>
